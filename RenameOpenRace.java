@@ -25,10 +25,19 @@ public class RenameOpenRace {
             () -> {
               for (int i = 0; i < n; i++) {
                 java.io.File f = out.resolve("f" + i).toFile();
+                long deadline = System.nanoTime() + 10_000_000_000L;
                 while (!f.exists()) {
+                  if (System.nanoTime() > deadline) {
+                    System.out.println("timed out waiting for " + f);
+                    System.exit(3);
+                  }
                   Thread.onSpinWait();
                 }
-                while (true) {
+                for (int attempt = 0; ; attempt++) {
+                  if (attempt == 100_000) {
+                    System.out.println("gave up on " + f + " after " + attempt + " failed opens");
+                    System.exit(2);
+                  }
                   try (var in = new FileInputStream(f)) {
                     in.readAllBytes();
                     opened.incrementAndGet();

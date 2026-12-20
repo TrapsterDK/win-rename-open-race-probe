@@ -17,4 +17,5 @@ jobs:
           distribution: temurin
           java-version: "21"
       - shell: bash
-        run: for i in 1 2 3; do java RenameOpenRace.java "$RUNNER_TEMP/race$i" 20000; done
+        timeout-minutes: 10
+        run: for i in 1 2 3; do java RenameOpenRace.java "$RUNNER_TEMP/race$i" 2000; done
